@@ -1,0 +1,2413 @@
+{
+  "datasets": [
+    {
+      "name": "sales_metrics",
+      "displayName": "Sales Performance Metrics (2025)",
+      "config": {
+        "source": "freshmart.retail.sales_analysis",
+        "measures": [
+          {
+            "displayName": "Total Revenue",
+            "format": {
+              "type": "currency",
+              "currencyCode": "ZAR"
+            },
+            "name": "total_revenue",
+            "expr": "SUM(basket_value_zar)",
+            "comment": "Sum of basket_value_zar in South African Rand"
+          },
+          {
+            "name": "transaction_count",
+            "expr": "COUNT(1)",
+            "displayName": "Transaction Count"
+          },
+          {
+            "name": "store_count",
+            "expr": "COUNT(DISTINCT store_id)",
+            "displayName": "Store Count",
+            "comment": "Distinct stores that recorded sales"
+          },
+          {
+            "name": "avg_basket_value",
+            "expr": "AVG(basket_value_zar)",
+            "displayName": "Average Basket Value",
+            "format": {
+              "type": "currency",
+              "currencyCode": "ZAR"
+            }
+          },
+          {
+            "displayName": "All Transactions",
+            "name": "all_transactions",
+            "partition": {
+              "exclude": [
+                "payment_method"
+              ]
+            },
+            "expr": "COUNT(1)",
+            "comment": "Exclude-LOD total used as percent-of-total denominator"
+          },
+          {
+            "displayName": "Pct of Transactions",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 1.0
+              }
+            },
+            "name": "pct_of_transactions",
+            "expr": "MEASURE(`transaction_count`) / MEASURE(`all_transactions`)",
+            "comment": "Share of total transactions; valid when grouping by payment method"
+          }
+        ],
+        "version": "1.1",
+        "comment": "FreshMart 2025 sales performance and customer behaviour metrics, built on freshmart.retail.sales_analysis (ZAR)",
+        "dimensions": [
+          {
+            "name": "month",
+            "expr": "month_name",
+            "comment": "Calendar month of the transaction (January-December)"
+          },
+          {
+            "name": "day_of_week",
+            "expr": "day_of_week"
+          },
+          {
+            "name": "basket_size_category",
+            "expr": "basket_size_category",
+            "comment": "Basket size band - Small, Medium, Large or Extra-Large"
+          },
+          {
+            "name": "payment_method",
+            "expr": "payment_method"
+          },
+          {
+            "name": "loyalty_status",
+            "expr": "CASE WHEN lower(is_loyalty_member) IN ('yes', 'true', 'y', 't', '1') THEN 'Loyalty Member' ELSE 'Non-Member' END",
+            "comment": "Derived from the is_loyalty_member flag"
+          },
+          {
+            "name": "province",
+            "expr": "province"
+          },
+          {
+            "name": "store_format",
+            "expr": "store_format"
+          },
+          {
+            "name": "store_name",
+            "expr": "store_name"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stockout_metrics",
+      "displayName": "Stockout Analysis Metrics (2025)",
+      "config": {
+        "source": "freshmart.retail.stockout_analysis",
+        "measures": [
+          {
+            "name": "stockout_count",
+            "expr": "COUNT(1)",
+            "displayName": "Stockout Count",
+            "comment": "Number of stockout events"
+          },
+          {
+            "displayName": "Total Duration Hours",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 1.0
+              }
+            },
+            "name": "total_duration_hours",
+            "expr": "SUM(duration_hours)",
+            "comment": "Total stockout duration in hours"
+          },
+          {
+            "displayName": "Avg Duration Hours",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 1.0
+              }
+            },
+            "name": "avg_duration_hours",
+            "expr": "AVG(duration_hours)",
+            "comment": "Average stockout duration in hours"
+          },
+          {
+            "name": "stores_affected",
+            "expr": "COUNT(DISTINCT store_id)",
+            "displayName": "Stores Affected",
+            "comment": "Distinct stores that experienced stockouts"
+          }
+        ],
+        "version": "1.1",
+        "comment": "FreshMart stockout event metrics, built on freshmart.retail.stockout_analysis",
+        "dimensions": [
+          {
+            "name": "month",
+            "expr": "month_name",
+            "comment": "Calendar month of the stockout event"
+          },
+          {
+            "name": "day_of_week",
+            "expr": "day_of_week"
+          },
+          {
+            "name": "category",
+            "expr": "category",
+            "comment": "Product category that experienced the stockout"
+          },
+          {
+            "name": "store_name",
+            "expr": "store_name"
+          },
+          {
+            "name": "province",
+            "expr": "province"
+          },
+          {
+            "name": "store_format",
+            "expr": "store_format"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "7234f8f1",
+      "displayName": "Cover Page",
+      "layout": [
+        {
+          "widget": {
+            "name": "cover_title",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# FRESHMART SUPERMARKETS\n",
+                    "\n",
+                    "## RETAIL PERFORMANCE & CUSTOMER BEHAVIOUR ANALYSIS\n",
+                    "\n",
+                    "### REPORTING PERIOD: JANUARY – DECEMBER 2025"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cover_overview",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "## Project Overview\n",
+                    "\n",
+                    "An exploratory retail data analytics project examining sales performance, customer purchasing behaviour, store performance and stock availability across FreshMart Supermarkets.\n",
+                    "\n",
+                    "The project analyses 2025 retail data to identify business trends, evaluate performance across stores and provinces, understand customer purchasing patterns and highlight stockout trends that may affect product availability."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 8,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "cover_details",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "**Reporting Period**\n",
+                    "\n",
+                    "January – December 2025\n",
+                    "\n",
+                    "---\n",
+                    "\n",
+                    "**Prepared by**\n",
+                    "\n",
+                    "Mbali Ndlovu\n",
+                    "\n",
+                    "---\n",
+                    "\n",
+                    "**Data Sources**\n",
+                    "\n",
+                    "* `freshmart.retail.sales_analysis` — 64,330 transactions\n",
+                    "* `freshmart.retail.stockout_analysis` — 119 stockout events\n",
+                    "* 42 stores nationwide"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 6,
+            "width": 4,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "cover_closing",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "**TURNING RETAIL DATA INTO ACTIONABLE BUSINESS INSIGHTS**"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 12,
+            "height": 3
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "executive_summary",
+      "displayName": "Executive Summary",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_total_revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Revenue"
+              },
+              "version": 2,
+              "style": {
+                "fontColor": {
+                  "light": "#FFFFFF",
+                  "dark": "#E8F5E9"
+                }
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_revenue)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  },
+                  "formatTemplate": "R{{ @formatted }}",
+                  "displayName": "Total Revenue"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#1B4332",
+                "dark": "#152B21"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_transactions",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(transaction_count)",
+                      "expression": "MEASURE(`transaction_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Transactions"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(transaction_count)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_stores",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(store_count)",
+                      "expression": "MEASURE(`store_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Stores"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(store_count)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_stockout_events",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(stockout_count)",
+                      "expression": "MEASURE(`stockout_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Stockout Events"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(stockout_count)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_monthly_revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "month",
+                      "expression": "`month`"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly Revenue Performance"
+              },
+              "version": 3,
+              "mark": {
+                "marker": {
+                  "shape": "circle"
+                }
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "month",
+                  "axis": {
+                    "title": "Month"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "January",
+                        "February",
+                        "March",
+                        "April",
+                        "May",
+                        "June",
+                        "July",
+                        "August",
+                        "September",
+                        "October",
+                        "November",
+                        "December"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_revenue)",
+                  "axis": {
+                    "title": "Total Revenue (ZAR)"
+                  },
+                  "format": {
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "R{{ @formatted }}",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 8,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_stockout_month_day",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "day_of_week",
+                      "expression": "`day_of_week`"
+                    },
+                    {
+                      "name": "month",
+                      "expression": "`month`"
+                    },
+                    {
+                      "name": "measure(stockout_count)",
+                      "expression": "MEASURE(`stockout_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Stockout Frequency by Month & Day"
+              },
+              "version": 3,
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "month",
+                  "axis": {
+                    "title": "Month"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "September",
+                        "October",
+                        "November",
+                        "December"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(stockout_count)",
+                  "axis": {
+                    "title": "Stockout Events"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "day_of_week",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 3,
+            "width": 4,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_revenue_province_format",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "store_format",
+                      "expression": "`store_format`"
+                    },
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "cubeGroupingSets": {
+                    "sets": [
+                      {
+                        "fieldNames": [
+                          "store_format"
+                        ]
+                      },
+                      {
+                        "fieldNames": [
+                          "province"
+                        ]
+                      }
+                    ]
+                  },
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue by Province & Store Format"
+              },
+              "version": 3,
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "province",
+                  "axis": {
+                    "title": "Province"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(total_revenue)"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_revenue)",
+                  "axis": {
+                    "title": "Total Revenue (ZAR)"
+                  },
+                  "format": {
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "R{{ @formatted }}",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "store_format",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_top10_stores",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    },
+                    {
+                      "name": "store_name",
+                      "expression": "`store_name`"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Top 10 Stores by Total Revenue"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(total_revenue)",
+                  "axis": {
+                    "title": "Total Revenue (ZAR)"
+                  },
+                  "format": {
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "R{{ @formatted }}",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "store_name",
+                  "axis": {
+                    "title": "Store"
+                  },
+                  "scale": {
+                    "categorySize": {
+                      "number": 10,
+                      "type": "number-of-categories"
+                    },
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(total_revenue)"
+                      }
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 10,
+            "width": 6,
+            "height": 7
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "detailed_view",
+      "displayName": "Detailed View",
+      "layout": [
+        {
+          "widget": {
+            "name": "chart_basket_transactions",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "basket_size_category",
+                      "expression": "`basket_size_category`"
+                    },
+                    {
+                      "name": "measure(transaction_count)",
+                      "expression": "MEASURE(`transaction_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Transactions by Basket Size"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "basket_size_category",
+                  "axis": {
+                    "title": "Basket Size"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Small",
+                        "Medium",
+                        "Large",
+                        "Extra-Large"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(transaction_count)",
+                  "axis": {
+                    "title": "Transactions"
+                  },
+                  "format": {
+                    "abbreviation": "compact",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_basket_avg_value",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "basket_size_category",
+                      "expression": "`basket_size_category`"
+                    },
+                    {
+                      "name": "measure(avg_basket_value)",
+                      "expression": "MEASURE(`avg_basket_value`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Average Basket Value by Basket Size"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "basket_size_category",
+                  "axis": {
+                    "title": "Basket Size"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Small",
+                        "Medium",
+                        "Large",
+                        "Extra-Large"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(avg_basket_value)",
+                  "axis": {
+                    "title": "Average Basket Value (ZAR)"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "R{{ @formatted }}",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_loyalty_transactions",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "loyalty_status",
+                      "expression": "`loyalty_status`"
+                    },
+                    {
+                      "name": "measure(transaction_count)",
+                      "expression": "MEASURE(`transaction_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Transactions by Loyalty Status"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "loyalty_status",
+                  "axis": {
+                    "title": "Loyalty Status"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(transaction_count)",
+                  "axis": {
+                    "title": "Transactions"
+                  },
+                  "format": {
+                    "abbreviation": "compact",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_loyalty_revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "loyalty_status",
+                      "expression": "`loyalty_status`"
+                    },
+                    {
+                      "name": "measure(total_revenue)",
+                      "expression": "MEASURE(`total_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue by Loyalty Status"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "loyalty_status",
+                  "axis": {
+                    "title": "Loyalty Status"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(total_revenue)",
+                  "axis": {
+                    "title": "Total Revenue (ZAR)"
+                  },
+                  "format": {
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "R{{ @formatted }}",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_payment_method",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(transaction_count)",
+                      "expression": "MEASURE(`transaction_count`)"
+                    },
+                    {
+                      "name": "payment_method",
+                      "expression": "`payment_method`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Payment Method Analysis"
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "measure(transaction_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "payment_method",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "table_payment_breakdown",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "payment_method",
+                      "expression": "`payment_method`"
+                    },
+                    {
+                      "name": "measure(transaction_count)",
+                      "expression": "MEASURE(`transaction_count`)"
+                    },
+                    {
+                      "name": "measure(pct_of_transactions)",
+                      "expression": "MEASURE(`pct_of_transactions`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Payment Method Breakdown"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "payment_method"
+                  },
+                  {
+                    "fieldName": "measure(transaction_count)"
+                  },
+                  {
+                    "fieldName": "measure(pct_of_transactions)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 14,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_stockout_store_province",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "measure(stockout_count)",
+                      "expression": "MEASURE(`stockout_count`)"
+                    },
+                    {
+                      "name": "store_name",
+                      "expression": "`store_name`"
+                    }
+                  ],
+                  "cubeGroupingSets": {
+                    "sets": [
+                      {
+                        "fieldNames": [
+                          "province"
+                        ]
+                      },
+                      {
+                        "fieldNames": [
+                          "store_name"
+                        ]
+                      }
+                    ]
+                  },
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`stockout_count`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Stockout Frequency by Store & Province"
+              },
+              "version": 3,
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(stockout_count)",
+                  "axis": {
+                    "title": "Stockout Events"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "store_name",
+                  "axis": {
+                    "title": "Store"
+                  },
+                  "scale": {
+                    "categorySize": {
+                      "number": 15,
+                      "type": "number-of-categories"
+                    },
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(stockout_count)"
+                      }
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "province",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 22,
+            "width": 12,
+            "height": 10
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "stockout_analysis",
+      "displayName": "Stockout Analysis",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_stockout_events",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(stockout_count)",
+                      "expression": "MEASURE(`stockout_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Stockout Events"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(stockout_count)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#D4A017",
+                "dark": "#3D2F0C"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_stockout_duration",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(total_duration_hours)",
+                      "expression": "MEASURE(`total_duration_hours`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Stockout Duration"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_duration_hours)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }} hrs"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_avg_duration",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(avg_duration_hours)",
+                      "expression": "MEASURE(`avg_duration_hours`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Average Stockout Duration"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(avg_duration_hours)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }} hrs"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_stores_affected",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(stores_affected)",
+                      "expression": "MEASURE(`stores_affected`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Stores Affected by Stockouts"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(stores_affected)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_stockout_month",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "month",
+                      "expression": "`month`"
+                    },
+                    {
+                      "name": "measure(stockout_count)",
+                      "expression": "MEASURE(`stockout_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Stockout Frequency by Month"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "month",
+                  "axis": {
+                    "title": "Month"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "September",
+                        "October",
+                        "November",
+                        "December"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(stockout_count)",
+                  "axis": {
+                    "title": "Stockout Events"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_stockout_day",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "day_of_week",
+                      "expression": "`day_of_week`"
+                    },
+                    {
+                      "name": "measure(stockout_count)",
+                      "expression": "MEASURE(`stockout_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Stockout Frequency by Day of Week"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "day_of_week",
+                  "axis": {
+                    "title": "Day of Week"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Monday",
+                        "Tuesday",
+                        "Wednesday",
+                        "Thursday",
+                        "Friday",
+                        "Saturday",
+                        "Sunday"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(stockout_count)",
+                  "axis": {
+                    "title": "Stockout Events"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 6,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "chart_stockout_duration_store",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "measure(total_duration_hours)",
+                      "expression": "MEASURE(`total_duration_hours`)"
+                    },
+                    {
+                      "name": "store_name",
+                      "expression": "`store_name`"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "MEASURE(`total_duration_hours`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Stockout Duration by Store"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(total_duration_hours)",
+                  "axis": {
+                    "title": "Total Duration (Hours)"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "store_name",
+                  "axis": {
+                    "title": "Store"
+                  },
+                  "scale": {
+                    "categorySize": {
+                      "number": 15,
+                      "type": "number-of-categories"
+                    },
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "measure(total_duration_hours)"
+                      }
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_store_name",
+            "queries": [
+              {
+                "name": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12af3e11bd9372a2bacaae3aac_store_name",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "store_name",
+                      "expression": "`store_name`"
+                    },
+                    {
+                      "name": "store_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Store Name"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "store_name",
+                    "queryName": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12af3e11bd9372a2bacaae3aac_store_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "text_stockout_insights",
+            "spec": {
+              "version": 1,
+              "widgetType": "text",
+              "encodings": {
+                "text": {
+                  "fields": [],
+                  "lines": [
+                    "**Key Insights** — 119 stockout events were recorded at 6 of FreshMart's 42 stores, totalling 903 lost hours (7.6 hrs average per event).\n",
+                    "\n",
+                    "* All stockouts occurred on weekends — 60 on Saturdays and 59 on Sundays.\n",
+                    "\n",
+                    "* Data covers September–December 2025; November was the worst month with 39 events.\n",
+                    "\n",
+                    "* **FreshMart Pretoria 3** is the biggest concern: 24 events and 184 stockout hours."
+                  ]
+                }
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#E4EFE6",
+                "dark": "#2C3F35"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 9,
+            "height": 3
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "glossary",
+      "displayName": "Glossary",
+      "layout": [
+        {
+          "widget": {
+            "name": "glossary_intro",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "## Glossary\n",
+                    "\n",
+                    "Simple, beginner-friendly definitions of the terms used throughout this dashboard."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "glossary_sales",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "### Sales & Baskets\n",
+                    "\n",
+                    "**Revenue** — The total amount of money earned from sales, before any costs are deducted. Measured in South African Rand (ZAR).\n",
+                    "\n",
+                    "**Transaction** — A single completed purchase at a FreshMart till. One transaction can contain many items.\n",
+                    "\n",
+                    "**Basket Value** — The total Rand value of the items in a single transaction.\n",
+                    "\n",
+                    "**Basket Size** — The number of items in a transaction, grouped into bands.\n",
+                    "\n",
+                    "**Small Basket** — A transaction with the fewest items — a quick, top-up shop.\n",
+                    "\n",
+                    "**Medium Basket** — A mid-sized transaction with more items than a Small basket.\n",
+                    "\n",
+                    "**Large Basket** — A bigger transaction with many items, typically a full shop.\n",
+                    "\n",
+                    "**Extra-Large Basket** — The largest transactions, with the most items.\n",
+                    "\n",
+                    "**Average Basket Value** — Total revenue divided by the number of transactions: the typical spend per transaction.\n",
+                    "\n",
+                    "**Transaction Count** — The number of transactions recorded in a period."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 13
+          }
+        },
+        {
+          "widget": {
+            "name": "glossary_customer",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "### Customers & Payments\n",
+                    "\n",
+                    "**Customer Loyalty** — A programme that rewards customers for shopping repeatedly at FreshMart.\n",
+                    "\n",
+                    "**Loyalty Member** — A customer enrolled in the loyalty programme, identified by the is_loyalty_member flag.\n",
+                    "\n",
+                    "**Payment Method** — How a customer paid for a transaction: Card, Cash or Mobile.\n",
+                    "\n",
+                    "**Slicer** — An interactive dashboard filter that lets you view only the selected data, for example a single province or month.\n",
+                    "\n",
+                    "### Stores & Locations\n",
+                    "\n",
+                    "**Store Format** — The category a store is classified into, describing its size and trading style.\n",
+                    "\n",
+                    "**Province** — The South African province in which a store operates.\n",
+                    "\n",
+                    "**Competitor** — Another retailer with a store located near a FreshMart store."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 13
+          }
+        },
+        {
+          "widget": {
+            "name": "glossary_stockout",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "### Stockouts\n",
+                    "\n",
+                    "**Stockout** — A situation where a product is unavailable because the store has run out of stock.\n",
+                    "\n",
+                    "**Stockout Event** — A single recorded incident of a product being out of stock at a store.\n",
+                    "\n",
+                    "**Stockout Duration** — How long a stockout lasted, measured in hours.\n",
+                    "\n",
+                    "### Data & Analytics\n",
+                    "\n",
+                    "**Data Cleaning** — Fixing errors and standardising raw data — removing duplicates, fixing formats and correcting values — before analysis.\n",
+                    "\n",
+                    "**Data Visualisation** — Presenting data in charts and graphs so patterns are easy to see and understand."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 13
+          }
+        },
+        {
+          "widget": {
+            "name": "glossary_bi",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "### Business Intelligence\n",
+                    "\n",
+                    "**KPI** — Key Performance Indicator: a key number that shows how the business is performing, such as total revenue.\n",
+                    "\n",
+                    "**Dashboard** — An interactive page of charts and metrics that summarises data at a glance.\n",
+                    "\n",
+                    "**Trend Analysis** — Studying how a metric changes over time to spot patterns, direction and seasonality."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "global_filters",
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "widget": {
+            "name": "filter_province",
+            "queries": [
+              {
+                "name": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12aeda1994a44a43afe61148e6_province",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "province_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12af3e11bd9372a2bacaae3aac_province",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "province",
+                      "expression": "`province`"
+                    },
+                    {
+                      "name": "province_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Province"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "province",
+                    "queryName": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12aeda1994a44a43afe61148e6_province"
+                  },
+                  {
+                    "fieldName": "province",
+                    "queryName": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12af3e11bd9372a2bacaae3aac_province"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_store_format",
+            "queries": [
+              {
+                "name": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12aeda1994a44a43afe61148e6_store_format",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "store_format",
+                      "expression": "`store_format`"
+                    },
+                    {
+                      "name": "store_format_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12af3e11bd9372a2bacaae3aac_store_format",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "store_format",
+                      "expression": "`store_format`"
+                    },
+                    {
+                      "name": "store_format_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Store Format"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "store_format",
+                    "queryName": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12aeda1994a44a43afe61148e6_store_format"
+                  },
+                  {
+                    "fieldName": "store_format",
+                    "queryName": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12af3e11bd9372a2bacaae3aac_store_format"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_month",
+            "queries": [
+              {
+                "name": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12aeda1994a44a43afe61148e6_month",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "month",
+                      "expression": "`month`"
+                    },
+                    {
+                      "name": "month_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12af3e11bd9372a2bacaae3aac_month",
+                "query": {
+                  "datasetName": "stockout_metrics",
+                  "fields": [
+                    {
+                      "name": "month",
+                      "expression": "`month`"
+                    },
+                    {
+                      "name": "month_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Month"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "month",
+                    "queryName": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12aeda1994a44a43afe61148e6_month"
+                  },
+                  {
+                    "fieldName": "month",
+                    "queryName": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12af3e11bd9372a2bacaae3aac_month"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_payment_method",
+            "queries": [
+              {
+                "name": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12aeda1994a44a43afe61148e6_payment_method",
+                "query": {
+                  "datasetName": "sales_metrics",
+                  "fields": [
+                    {
+                      "name": "payment_method",
+                      "expression": "`payment_method`"
+                    },
+                    {
+                      "name": "payment_method_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Payment Method"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "payment_method",
+                    "queryName": "dashboards/01f1fc123726134ea371b17b041e150b/datasets/01f1fc12aeda1994a44a43afe61148e6_payment_method"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#EDE9DC",
+        "dark": "#15201B"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#1F2A25"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#1F2A25"
+      },
+      "selectionColor": {
+        "light": "#D4A017",
+        "dark": "#D4A017"
+      },
+      "visualizationColors": [
+        "#2D6A4F",
+        "#95D5B2",
+        "#D4A017",
+        "#52B788",
+        "#5C6B60",
+        "#B7CE63",
+        "#8FBF9F"
+      ],
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED",
+      "widgetCornerRadius": 8,
+      "fontSettings": {
+        "base": {
+          "fontFamily": "Poppins",
+          "fontColor": {
+            "light": "#26302B",
+            "dark": "#E8EDE9"
+          },
+          "fontSize": 14
+        },
+        "widgetTitle": {
+          "fontWeight": 600
+        }
+      },
+      "gridLineColor": {
+        "light": "#DDD8C8",
+        "dark": "#31413A"
+      }
+    },
+    "applyModeEnabled": false
+  }
+}
